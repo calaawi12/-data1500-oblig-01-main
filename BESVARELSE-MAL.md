@@ -1,10 +1,10 @@
 # Besvarelse - Refleksjon og Analyse
 
-**Student:** [Ditt navn]
+**Student:** [Mohamed Adin Ahmed]
 
-**Studentnummer:** [Ditt studentnummer]
+**Studentnummer:** [moahm6595]
 
-**Dato:** [Innleveringsdato]
+**Dato:** [25.02.2026]
 
 ---
 
@@ -60,19 +60,11 @@ Utlier:
 
 Jeg har valgt disse fem entitetene fordi de representerer de sentrale "tingene" systemet må holde styr på. Vi har ikke laget en egen entitet for priser fordi oppgaveteksten eksplisitt sier at det holder å registrere leiebeløpet direkte på utleien. stasjon_id og lås_id er lagret direkte på sykler fordi vi til enhver tid trenger å vite hvor en sykkel befinner seg — NULL-verdier brukes for å indikere at sykkelen er utleid.
 
-[Skriv ditt svar her - list opp alle entitetene du har identifisert]
-
-**Attributter for hver entitet:**
-
-[Skriv ditt svar her - list opp attributtene for hver entitet]
-
 ---
 
 ### Oppgave 1.2: Datatyper og `CHECK`-constraints
 
 **Valgte datatyper og begrunnelser:**
-
-[Skriv ditt svar her - forklar hvilke datatyper du har valgt for hver attributt og hvorfor]. **Valgte datatyper og begrunnelser:**
 
 SERIAL brukes for alle ID-kolonner fordi databasen genererer dem automatisk.
 VARCHAR brukes for tekstverdier med en fornuftig makslengde.
@@ -119,9 +111,6 @@ utleier:
 
 **`CHECK`-constraints:**
 
-[Skriv ditt svar her - list opp alle CHECK-constraints du har lagt til og forklar hvorfor de er nødvendige]
-**`CHECK`-constraints:**
-
 - CHECK (mobilnummer ~ '^\+[0-9]{7,15}$')
   Sikrer at mobilnummer starter med + etterfulgt av 7-15 sifre (internasjonalt format).
 
@@ -155,8 +144,6 @@ utleier:
   En utleie kan ikke koste minus penger.
 
 **ER-diagram:**
-
-[Legg inn mermaid-kode eller eventuelt en bildefil fra `mermaid.live` her]
 
 ```mermaid
 erDiagram
@@ -202,22 +189,13 @@ erDiagram
     las ||--o| sykler : "låser"
     kunder ||--o{ utleier : "leier"
     sykler ||--o{ utleier : "utleid i"
-
-    Merk: Mermaid støtter ikke norske tegn (å, æ, ø) i entitetsnavn,
-derfor er "lås" skrevet som "las" og "beløp" som "belop" i diagramkoden.
 ```
 
----
+Merk: Mermaid støtter ikke norske tegn (å, æ, ø) i entitetsnavn,
+derfor er "lås" skrevet som "las" og "beløp" som "belop" i diagramkoden.
 
 ### Oppgave 1.3: Primærnøkler
 
-**Valgte primærnøkler og begrunnelser:**
-
-[Skriv ditt svar her - forklar hvilke primærnøkler du har valgt for hver entitet og hvorfor]
-
-**Naturlige vs. surrogatnøkler:**
-
-[Skriv ditt svar her - diskuter om du har brukt naturlige eller surrogatnøkler og hvorfor]
 **Valgte primærnøkler og begrunnelser:**
 
 - kunder → kunde_id (SERIAL)
@@ -236,12 +214,6 @@ en kunde unikt, men disse kan endres over tid. Hvis mobilnummer brukes
 som primærnøkkel og kunden bytter nummer, må alle fremmednøkler som
 refererer til denne kunden oppdateres overalt i databasen. Surrogatnøkler
 unngår dette problemet fullstendig.
-
-**Oppdatert ER-diagram:**
-
-[Legg inn mermaid-kode eller eventuelt en bildefil fra `mermaid.live` her]
-
----
 
 ### Oppgave 1.4: Forhold og fremmednøkler
 
@@ -268,10 +240,6 @@ Fremmednøkler sikrer referanseintegritet, det vil si at databasen
 ikke tillater at en sykkel refererer til en stasjon som ikke eksisterer.
 
 **Oppdatert ER-diagram:**
-
-[Legg inn mermaid-kode eller eventuelt en bildefil fra `mermaid.live` her]
-
----
 
 ### Oppgave 1.5: Normalisering
 
@@ -304,19 +272,13 @@ slik den ble designet fra starten.
 
 ### Oppgave 2.1: SQL-skript for database-initialisering
 
-**Plassering av SQL-skript:**
+SQL-skriptet er lagt i init-scripts/01-init-database.sql
 
-[Bekreft at du har lagt SQL-skriptet i `init-scripts/01-init-database.sql`]
-
-**Antall testdata:**
-
-- Kunder: [antall]
-- Sykler: [antall]
-- Sykkelstasjoner: [antall]
-- Låser: [antall]
-- Utleier: [antall]
-
----
+- Kunder: 5
+- Sykler: 100
+- Sykkelstasjoner: 5
+- Låser: 100
+- Utleier: 50
 
 ### Oppgave 2.2: Kjøre initialiseringsskriptet
 
@@ -330,7 +292,7 @@ og populert med testdata via init-scripts/01-init-database.sql.
 SELECT table_name
 FROM information_schema.tables
 WHERE table_schema = 'public'
-  AND table_type = 'BASE TABLE'
+AND table_type = 'BASE TABLE'
 ORDER BY table_name;
 ```
 
@@ -387,7 +349,7 @@ kunde_1 | | {kunde}
 
 **SQL for VIEW:**
 
-````sql
+```sql
 CREATE OR REPLACE VIEW mine_utleier AS
 SELECT
     u.utleie_id,
@@ -443,29 +405,36 @@ Totalt estimat for utleier-tabellen: ~13 MB
 De andre tabellene (kunder, sykler, stasjoner, las) er små og statiske.
 Totalt for hele databasen første år: anslagsvis 15-20 MB.
 
----
 
 ### Oppgave 4.2: Flat fil vs. relasjonsdatabase
 
+**Analyse av CSV-filen (`data/utleier.csv`):**
+
 **Problem 1: Redundans**
-I utleier.csv gjentas kundedata (navn, mobilnummer) og sykkeldata
-på hver rad. Hvis en kunde har 10 utleier, lagres navnet 10 ganger.
+I utleier.csv gjentas kundedata på hver rad. For eksempel er
+Ole Hansen (+4791234567, ole.hansen@example.com) registrert
+på rad 2, 3 og 7 — nøyaktig samme informasjon lagres tre ganger.
+Kari Olsen er registrert på rad 4, 5 og 9. I en relasjonsdatabase
+ville disse kundene hatt én rad i kunder-tabellen og kun en
+kunde_id i utleier-tabellen.
 
 **Problem 2: Inkonsistens**
-Hvis kundens navn er stavet forskjellig på to rader (f.eks. "Hansen"
-og "Hanssen"), vet ikke systemet at det er samme person. I en
-relasjonsdatabase refereres kunden kun med kunde_id, så dette
-problemet oppstår ikke.
+Siden sykkeldata også gjentas på hver rad, kan samme sykkel
+få forskjellig informasjon på forskjellige rader. For eksempel
+er "City Bike Pro" registrert med innkjøpsdato 2023-03-15 på
+rad 2, 4 og 6 — hvis datoen var feil på én rad ville dataene
+være inkonsistente. I en relasjonsdatabase lagres sykkelen én gang.
 
 **Problem 3: Oppdateringsanomalier**
-Hvis en kunde bytter mobilnummer må alle rader for den kunden
-oppdateres manuelt. Glemmes én rad, er dataene inkonsistente.
+Hvis Ole Hansen bytter mobilnummer må rad 2, 3 og 7 alle oppdateres.
+Hvis én rad glemmes er dataene inkonsistente og systemet vet ikke
+hvilket nummer som er korrekt.
 
 **Fordeler med en indeks:**
-Uten indeks må databasen lese hver eneste rad for å finne utleier
-for en gitt sykkel (lineært søk). Med en indeks på sykkel_id bygges
-en datastruktur (B+-tre) som lar databasen hoppe direkte til riktige
-rader uten å lese hele tabellen.
+Uten indeks må databasen lese alle 10 rader for å finne utleier
+for en gitt sykkel (lineært søk). Med en indeks på sykkel_id
+bygges en B+-tre som lar databasen hoppe direkte til riktige
+rader uten å lese hele filen.
 
 **Case 1: Indeks passer i RAM**
 Hele indeksen lastes inn i minnet. Søk skjer ekstremt raskt fordi
@@ -478,8 +447,7 @@ for å sortere og søke i store datasett som ikke får plass i minnet.
 **Datastrukturer i DBMS:**
 B+-tre er standard for de fleste indekser fordi det støtter både
 eksakte søk og intervallsøk effektivt. Hash-indekser er raskere
-for eksakte søk men støtter ikke intervallsøk.---
-
+for eksakte søk men støtter ikke intervallsøk.
 ### Oppgave 4.3: Datastrukturer for logging
 
 **Foreslått datastruktur:**
@@ -561,32 +529,15 @@ har innleveringstidspunkt satt.
 
 ### Oppgave 6.1: Trigger for lagerbeholdning
 
-**SQL for trigger:**
+## Del 6: Bonusoppgaver (Valgfri)
 
-```sql
-[Skriv din SQL-kode for trigger her, hvis du har løst denne oppgaven]
-````
+### Oppgave 6.1: Trigger for lagerbeholdning
 
-**Forklaring:**
-
-[Skriv ditt svar her - forklar hvordan triggeren fungerer]
-
-**Testing:**
-
-[Skriv ditt svar her - vis hvordan du har testet at triggeren fungerer som forventet]
-
----
+Ikke besvart.
 
 ### Oppgave 6.2: Presentasjon
 
-**Lenke til presentasjon:**
-
-[Legg inn lenke til video eller presentasjonsfiler her, hvis du har løst denne oppgaven]
-
-**Hovedpunkter i presentasjonen:**
-
-[Skriv ditt svar her - oppsummer de viktigste punktene du dekket i presentasjonen]
-
----
+Ikke besvart.
 
 **Slutt på besvarelse**
+```
